@@ -15,7 +15,8 @@
   html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; color: var(--ink); background: #fff; }
   #bar { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; gap: 8px; align-items: center;
          padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: rgba(255,255,255,.95); border-bottom: 1px solid var(--line); }
-  #bar b { font-size: 17px; margin-right: auto; }
+  #floorSel { font: inherit; font-size: 17px; font-weight: 700; margin-right: auto; max-width: 52vw;
+              border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px; background: #fff; color: var(--ink); }
   #bar button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 10px; }
   #pending.has { background: var(--bad); color: #fff; border-color: var(--bad); font-weight: 700; }
   #pending.zero { color: var(--ok); }
@@ -48,7 +49,7 @@
 </head>
 <body>
 <div id="stage"><svg id="map" xmlns="http://www.w3.org/2000/svg"><g id="world"><g id="bg"></g><g id="rooms"></g><g id="labels"></g></g></svg></div>
-<header id="bar"><b id="floorName">현장사진</b><span id="net"></span><button id="pending" type="button">미전송 0</button><button id="btnSet" type="button">설정</button></header>
+<header id="bar"><select id="floorSel" aria-label="층 고르기"><option>현장사진</option></select><span id="net"></span><button id="pending" type="button">미전송 0</button><button id="btnSet" type="button">설정</button></header>
 
 <div id="sheet" hidden>
   <h2 id="sNo"></h2><div id="sName"></div><div id="sCount"></div>
@@ -119,8 +120,11 @@ async function api(action, extra = {}) {
 
 // ---------- 도면 그리기 ----------
 function render() {
-  floor = data.floors[0];
-  $('floorName').textContent = floor.id;
+  floor = data.floors.find((f) => f.id === localStorage.getItem('floor')) || data.floors[0];
+  const sel = $('floorSel');
+  sel.textContent = '';
+  for (const f of data.floors) { const o = document.createElement('option'); o.value = f.id; sel.appendChild(o); }
+  sel.value = floor.id;
   const bg = $('bg'), rooms = $('rooms'), labels = $('labels');
   bg.textContent = rooms.textContent = labels.textContent = '';
   for (const [w, d] of floor.bg) {
@@ -157,6 +161,10 @@ function paint() {
     const cls = (n > 0 ? 'done' : 'todo') + (r.key === selKey ? ' sel' : '');
     for (const e of r.els) e.setAttribute('class', (e.tagName === 'circle' ? 'pin ' : 'room ') + cls);
     r.text.textContent = n > 0 ? r.no + ' (' + n + ')' : r.no;
+  }
+  for (const o of data ? $('floorSel').options : []) {   // 층 이름 옆에 사진 찍은 실 수 / 전체 실 수
+    const f = data.floors.find((x) => x.id === o.value);
+    o.textContent = `${f.id}  ${f.rooms.filter((r) => (counts[r.key] || 0) + (queued[r.key] || 0) > 0).length}/${f.rooms.length}`;
   }
   const p = $('pending'); p.textContent = queue.length ? '미전송 ' + queue.length : '모두 전송됨';
   p.className = queue.length ? 'has' : 'zero';
@@ -226,6 +234,7 @@ function sheetText() {
 function openSheet(key) { selKey = key; $('sheet').hidden = false; paint(); }
 function closeSheet() { selKey = null; $('sheet').hidden = true; paint(); }
 $('sClose').onclick = closeSheet;
+$('floorSel').onchange = (e) => { localStorage.setItem('floor', e.target.value); selKey = null; $('sheet').hidden = true; render(); };
 
 const pad = (n) => String(n).padStart(2, '0');
 function stamp(t) { const d = new Date(t); return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`; }

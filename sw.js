@@ -1,5 +1,5 @@
 // 앱 화면 파일만 기기에 보관해 통신이 없어도 열리게 한다. 도면·사진은 IndexedDB 에 있고, 서버 요청(POST)은 건드리지 않는다.
-const CACHE = 'site-photo-v2';
+const CACHE = 'site-photo-v3';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
