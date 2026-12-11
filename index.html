@@ -143,12 +143,15 @@ function render() {
     g.setAttribute('points', c.join(' ')); g.setAttribute('class', 'room'); g.dataset.key = r.key; rooms.appendChild(g); r.els.push(g);
   }
   for (const r of floor.rooms) {
-    if (r.pin) {
+    for (const p of r.pin ? [r.pin, ...(r.more || [])] : []) {   // more: 같은 실번호 태그가 도면에 여러 곳 (폴더는 하나)
       const c = document.createElementNS(SVGNS, 'circle');
-      c.setAttribute('cx', r.pin[0]); c.setAttribute('cy', r.pin[1]); c.setAttribute('class', 'pin'); c.dataset.key = r.key; rooms.appendChild(c); r.els.push(c);
+      c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('class', 'pin'); c.dataset.key = r.key; rooms.appendChild(c); r.els.push(c);
     }
-    const t = document.createElementNS(SVGNS, 'text');
-    t.setAttribute('x', r.label[0]); t.setAttribute('y', r.label[1]); labels.appendChild(t); r.text = t;
+    r.texts = [];
+    for (const p of [r.label, ...(r.more || [])]) {
+      const t = document.createElementNS(SVGNS, 'text');
+      t.setAttribute('x', p[0]); t.setAttribute('y', p[1]); labels.appendChild(t); r.texts.push(t);
+    }
   }
   paint(); fit();
 }
@@ -160,7 +163,7 @@ function paint() {
     const n = (counts[r.key] || 0) + (queued[r.key] || 0);
     const cls = (n > 0 ? 'done' : 'todo') + (r.key === selKey ? ' sel' : '');
     for (const e of r.els) e.setAttribute('class', (e.tagName === 'circle' ? 'pin ' : 'room ') + cls);
-    r.text.textContent = n > 0 ? r.no + ' (' + n + ')' : r.no;
+    for (const t of r.texts) t.textContent = n > 0 ? r.no + ' (' + n + ')' : r.no;
   }
   for (const o of data ? $('floorSel').options : []) {   // 층 이름 옆에 사진 찍은 실 수 / 전체 실 수
     const f = data.floors.find((x) => x.id === o.value);
@@ -179,7 +182,7 @@ function apply() {
   const s = view.s, fs = 12 / s, show = s > 0.04;   // 글자·핀은 화면에서 같은 크기
   $('labels').style.display = show ? '' : 'none';
   for (const r of floor ? floor.rooms : []) {
-    if (show) r.text.setAttribute('font-size', fs);
+    if (show) for (const t of r.texts) t.setAttribute('font-size', fs);
     for (const e of r.els) if (e.tagName === 'circle') e.setAttribute('r', 14 / s);
   }
 }
