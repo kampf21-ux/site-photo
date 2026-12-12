@@ -301,7 +301,11 @@ async function sync(manual) {
   else if (manual) toast('보낼 사진 없음');
 }
 async function refreshCounts() {
-  try { counts = (await api('counts')).counts; await kvPut('counts', counts); } catch (err) { /* 장수는 다음에 다시 받는다 */ }
+  try {
+    const j = await api('counts');
+    if (j.counts && typeof j.counts === 'object') { counts = j.counts; await kvPut('counts', counts); }
+    else localStorage.setItem('countsNote', `장수 응답에 목록 없음 (받은 항목: ${Object.keys(j).join(', ')}) ${new Date().toLocaleString()}`);   // 전에 받은 장수를 그대로 쓴다
+  } catch (err) { /* 장수는 다음에 다시 받는다 */ }
   paint();
 }
 $('pending').onclick = () => sync(true);
@@ -317,6 +321,7 @@ function settingsMsg(extra) {
   $('setMsg').textContent = (data ? `도면: ${data.floors.map((f) => f.id + ' ' + f.rooms.length + '실').join(', ')} (데이터 ${data.version})` : '도면 없음')
     + `\n기기에 남은 사진: ${queue.length}장`
     + queue.filter((q) => q.lastError).map((q) => `\n · ${q.filename} — ${q.lastError}`).join('')
+    + (localStorage.getItem('countsNote') ? '\n최근 문제: ' + localStorage.getItem('countsNote') : '')
     + (extra ? '\n' + extra : '');
 }
 $('cfgSave').onclick = async () => {
