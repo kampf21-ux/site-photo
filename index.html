@@ -42,7 +42,8 @@
   #settings label { display: block; margin-top: 14px; font-size: 14px; }
   #settings input { width: 100%; font-size: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; margin-top: 4px; }
   #setMsg { margin-top: 14px; font-size: 14px; white-space: pre-line; }
-  #toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); z-index: 9;
+  #toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 64px);   /* 위쪽 막대 바로 아래 — 아래 촬영 창 버튼을 가리지 않게 */
+           transform: translateX(-50%); z-index: 9;
            background: rgba(0,0,0,.82); color: #fff; padding: 10px 16px; border-radius: 20px; font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   #toast.on { opacity: 1; }
 </style>
@@ -92,7 +93,7 @@ const qPut = (v) => tx('queue', 'readwrite', (s) => s.put(v));
 const qDel = (id) => tx('queue', 'readwrite', (s) => s.delete(id));
 
 // ---------- 상태 ----------
-const APP_VER = 'v6';   // 앱 화면 판 번호 — 고칠 때마다 sw.js 의 CACHE(site-photo-vN)와 같이 올린다
+const APP_VER = 'v7';   // 앱 화면 판 번호 — 고칠 때마다 sw.js 의 CACHE(site-photo-vN)와 같이 올린다
 let cfg = JSON.parse(localStorage.getItem('cfg') || '{}');
 let data = null, floor = null, counts = {}, queue = [], selKey = null, syncing = false;
 const roomByKey = {};
